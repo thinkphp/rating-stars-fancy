@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formular Review cu Rating</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .review-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .review-title {
+            font-size: 2.2em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .review-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .star-section {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 2.5em;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .star:hover {
+            transform: scale(1.2) rotate(5deg);
+            filter: drop-shadow(0 4px 12px rgba(255, 193, 7, 0.4));
+        }
+
+        .star.active {
+            background: linear-gradient(45deg, #ffc107, #ff8f00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 15px rgba(255, 193, 7, 0.8));
+            animation: starPulse 0.6s ease-in-out;
+        }
+
+        .star.filled {
+            background: linear-gradient(45deg, #ffc107, #ff8f00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 10px rgba(255, 193, 7, 0.6));
+        }
+
+        @keyframes starPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1); }
+        }
+
+        .rating-text {
+            font-size: 1.2em;
+            margin: 15px 0;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+
+        .rating-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .rating-text.excellent { color: #28a745; }
+        .rating-text.good { color: #17a2b8; }
+        .rating-text.average { color: #ffc107; }
+        .rating-text.poor { color: #fd7e14; }
+        .rating-text.terrible { color: #dc3545; }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 10px 10px 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            width: calc(100% - 20px);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reset-btn {
+            background: transparent;
+            color: #666;
+            border: 2px solid #ddd;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            color: #333;
+            border-color: #333;
+            transform: translateY(-1px);
+        }
+
+        .success-message {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease;
+            display: none;
+        }
+
+        .success-message.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .floating-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            color: #ffc107;
+            font-size: 1.2em;
+            opacity: 0;
+            animation: floatUp 2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            .review-container {
+                padding: 30px 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .star {
+                font-size: 2.2em;
+            }
+            
+            .review-title {
+                font-size: 1.8em;
+            }
+
+            .submit-btn {
+                width: 100%;
+                margin: 20px 0 10px 0;
+            }
+        }
+
+        .form-step {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .form-step.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="review-container">
+        <div class="floating-particles" id="particles"></div>
+        
+        <h1 class="review-title">Lasă-ne un review</h1>
+        <p class="review-subtitle">Parerea ta contează pentru noi!</p>
+        
+        <form id="reviewForm">
+            <div class="form-step visible">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nume">Nume <span class="required">*</span></label>
+                        <input type="text" id="nume" name="nume" required placeholder="Numele tău">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" required placeholder="email@exemplu.com">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-step visible">
+                <div class="star-section">
+                    <label style="text-align: center; display: block; margin-bottom: 15px; font-size: 1.1em;">
+                        Evaluează experiența <span class="required">*</span>
+                    </label>
+                    
+                    <div class="star-rating" id="starRating">
+                        <span class="star" data-rating="1">⭐</span>
+                        <span class="star" data-rating="2">⭐</span>
+                        <span class="star" data-rating="3">⭐</span>
+                        <span class="star" data-rating="4">⭐</span>
+                        <span class="star" data-rating="5">⭐</span>
+                    </div>
+                    
+                    <div class="rating-text" id="ratingText"></div>
+                </div>
+            </div>
+
+            <div class="form-step visible">
+                <div class="form-group">
+                    <label for="comentariu">Comentariul tău</label>
+                    <textarea id="comentariu" name="comentariu" placeholder="Spune-ne mai multe despre experiența ta..."></textarea>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                📝 Trimite review-ul
+            </button>
+        </form>
+        
+        <button type="button" class="reset-btn" id="resetBtn">
+            🔄 Resetează formularul
+        </button>
+        
+        <div class="success-message" id="successMessage">
+            <h3>🎉 Mulțumim pentru review!</h3>
+            <p>Feedback-ul tău ne ajută să ne îmbunătățim serviciile și să oferim o experiență și mai bună.</p>
+        </div>
+    </div>
+
+    <script>
+        class ReviewForm {
+            constructor() {
+                this.form = document.getElementById('reviewForm');
+                this.stars = document.querySelectorAll('.star');
+                this.ratingText = document.getElementById('ratingText');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.successMessage = document.getElementById('successMessage');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.particlesContainer = document.getElementById('particles');
+                this.currentRating = 0;
+                
+                this.messages = {
+                    1: { text: "😞 Ne pare rău că nu ai fost mulțumit", class: "terrible" },
+                    2: { text: "😐 Îți cerem scuze, vom încerca să ne îmbunătățim", class: "poor" },
+                    3: { text: "😊 Mulțumim! Experiența a fost OK", class: "average" },
+                    4: { text: "😄 Super! Ne bucurăm că ți-a plăcut", class: "good" },
+                    5: { text: "🤩 Fantastic! Ești minunat!", class: "excellent" }
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.attachEventListeners();
+                this.animateFormSteps();
+            }
+
+            animateFormSteps() {
+                const steps = document.querySelectorAll('.form-step');
+                steps.forEach((step, index) => {
+                    setTimeout(() => {
+                        step.classList.add('visible');
+                    }, index * 200);
+                });
+            }
+            
+            attachEventListeners() {
+                // Star rating events
+                this.stars.forEach(star => {
+                    star.addEventListener('mouseover', () => this.handleHover(star));
+                    star.addEventListener('click', () => this.handleClick(star));
+                });
+                
+                document.querySelector('.star-rating').addEventListener('mouseleave', () => {
+                    this.resetHover();
+                });
+                
+                // Form events
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                this.resetBtn.addEventListener('click', () => this.resetForm());
+                
+                // Input validation
+                const inputs = this.form.querySelectorAll('input, textarea');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', () => this.validateField(input));
+                    input.addEventListener('input', () => this.clearErrors());
+                });
+            }
+            
+            handleHover(star) {
+                const rating = parseInt(star.dataset.rating);
+                this.highlightStars(rating);
+                this.showMessage(rating);
+            }
+            
+            handleClick(star) {
+                const rating = parseInt(star.dataset.rating);
+                this.currentRating = rating;
+                
+                star.classList.add('active');
+                setTimeout(() => star.classList.remove('active'), 600);
+                
+                this.highlightStars(rating);
+                this.showMessage(rating);
+                this.createParticles(star);
+                this.clearErrors();
+            }
+            
+            highlightStars(rating) {
+                this.stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('filled');
+                    } else {
+                        star.classList.remove('filled');
+                    }
+                });
+            }
+            
+            resetHover() {
+                if (this.currentRating > 0) {
+                    this.highlightStars(this.currentRating);
+                    this.showMessage(this.currentRating);
+                } else {
+                    this.stars.forEach(star => star.classList.remove('filled'));
+                    this.hideMessage();
+                }
+            }
+            
+            showMessage(rating) {
+                const message = this.messages[rating];
+                this.ratingText.textContent = message.text;
+                this.ratingText.className = `rating-text show ${message.class}`;
+            }
+            
+            hideMessage() {
+                this.ratingText.classList.remove('show');
+            }
+            
+            createParticles(star) {
+                const rect = star.getBoundingClientRect();
+                const containerRect = this.particlesContainer.getBoundingClientRect();
+                
+                for (let i = 0; i < 6; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.textContent = '⭐';
+                    
+                    const offsetX = (Math.random() - 0.5) * 80;
+                    const startX = rect.left - containerRect.left + rect.width / 2 + offsetX;
+                    const startY = rect.top - containerRect.top + rect.height / 2;
+                    
+                    particle.style.left = startX + 'px';
+                    particle.style.top = startY + 'px';
+                    particle.style.animationDelay = (i * 0.1) + 's';
+                    
+                    this.particlesContainer.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, 2000);
+                }
+            }
+            
+            validateField(field) {
+                const value = field.value.trim();
+                
+                if (field.hasAttribute('required') && !value) {
+                    this.showFieldError(field, 'Acest câmp este obligatoriu');
+                    return false;
+                }
+                
+                if (field.type === 'email' && value && !this.isValidEmail(value)) {
+                    this.showFieldError(field, 'Te rog introdu o adresă de email validă');
+                    return false;
+                }
+                
+                this.clearFieldError(field);
+                return true;
+            }
+            
+            isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            showFieldError(field, message) {
+                field.style.borderColor = '#dc3545';
+                field.style.boxShadow = '0 0 10px rgba(220, 53, 69, 0.3)';
+            }
+            
+            clearFieldError(field) {
+                field.style.borderColor = '#e0e0e0';
+                field.style.boxShadow = '';
+            }
+            
+            showError(message) {
+                this.errorMessage.textContent = message;
+                this.errorMessage.classList.add('show');
+                
+                setTimeout(() => {
+                    this.errorMessage.classList.remove('show');
+                }, 5000);
+            }
+            
+            clearErrors() {
+                this.errorMessage.classList.remove('show');
+            }
+            
+            handleSubmit(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this.form);
+                const data = {
+                    nume: formData.get('nume').trim(),
+                    email: formData.get('email').trim(),
+                    comentariu: formData.get('comentariu').trim(),
+                    rating: this.currentRating
+                };
+                
+                // Validare
+                let isValid = true;
+                
+                if (!data.nume) {
+                    this.showError('Te rog introdu numele tău');
+                    document.getElementById('nume').focus();
+                    isValid = false;
+                } else if (!data.email) {
+                    this.showError('Te rog introdu adresa de email');
+                    document.getElementById('email').focus();
+                    isValid = false;
+                } else if (!this.isValidEmail(data.email)) {
+                    this.showError('Te rog introdu o adresă de email validă');
+                    document.getElementById('email').focus();
+                    isValid = false;
+                } else if (this.currentRating === 0) {
+                    this.showError('Te rog selectează un rating');
+                    this.shakeStars();
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                this.submitReview(data);
+            }
+            
+            submitReview(data) {
+                this.submitBtn.textContent = '📤 Se trimite...';
+                this.submitBtn.disabled = true;
+                
+                // Simulare trimitere la server
+                setTimeout(() => {
+                    console.log('Review trimis:', data);
+                    
+                    // Aici adaugi codul pentru trimiterea la server
+                    // fetch('/api/reviews', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify(data)
+                    // });
+                    
+                    this.showSuccess();
+                }, 1500);
+            }
+            
+            showSuccess() {
+                this.form.style.display = 'none';
+                this.resetBtn.style.display = 'none';
+                this.successMessage.classList.add('show');
+                
+                // Auto-reset după 10 secunde
+                setTimeout(() => {
+                    this.resetForm();
+                }, 10000);
+            }
+            
+            shakeStars() {
+                this.stars.forEach(star => {
+                    star.classList.add('shake');
+                    setTimeout(() => star.classList.remove('shake'), 500);
+                });
+            }
+            
+            resetForm() {
+                this.form.reset();
+                this.currentRating = 0;
+                this.stars.forEach(star => star.classList.remove('filled'));
+                this.hideMessage();
+                this.clearErrors();
+                
+                this.submitBtn.textContent = '📝 Trimite review-ul';
+                this.submitBtn.disabled = false;
+                
+                this.form.style.display = 'block';
+                this.resetBtn.style.display = 'inline-block';
+                this.successMessage.classList.remove('show');
+                
+                // Clear field errors
+                const inputs = this.form.querySelectorAll('input, textarea');
+                inputs.forEach(input => this.clearFieldError(input));
+            }
+        }
+        
+        // Inițializare
+        document.addEventListener('DOMContentLoaded', () => {
+            new ReviewForm();
+        });
+    </script>
+</body>
+</html>
